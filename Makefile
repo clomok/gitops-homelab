@@ -53,9 +53,15 @@ logs-traefik:
 
 # --- GIT AUTOMATION ---
 commit:
-	@echo "🔍 Scanning for empty directories..."
+	@echo "🔍 Ensuring all 'data' folders are tracked..."
+	@# 1. Force add .gitkeep to ANY folder named 'data' (Solves your issue)
+	@find . -type d -name "data" -not -path '*/.git*' -exec touch "{}/.gitkeep" \;
+	
+	@echo "🔍 Scanning for other empty directories..."
+	@# 2. Add .gitkeep to other genuinely empty folders (like 'logs' or 'config')
 	@find . -type d -not -path '*/.git*' -exec sh -c 'ls -A "{}" | grep -q . || touch "{}/.gitkeep"' \;
-	@echo "✅ .gitkeep files verified."
+	
+	@echo "✅ Directory structure verified."
 	@git add .
 	@if [ -n "$(m)" ]; then \
 		git commit -m "$(m)"; \

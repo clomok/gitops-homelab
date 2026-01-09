@@ -6,28 +6,44 @@ COMPOSE_INFRA = -f infra/traefik/compose.yaml -f infra/authentik/compose.yaml -f
 COMPOSE_MANAGE = -f infra/management/compose.yaml
 
 # --- HELPERS ---
-.PHONY: all up-infra up-manage up-apps down-all logs-traefik commit
+.PHONY: all init up-infra up-manage up-apps down-all logs-traefik commit reset help
 
 help:
 	@echo "Usage:"
-	@echo "  make up-infra     -> Start Networks & Core Infra"
-	@echo "  make up-manage    -> Start Code-Server, Dockge, Dozzle"
-	@echo "  make up-apps      -> Start ALL application stacks"
+	@echo "  --- Start ---"
+	@echo "  make up-infra     -> Start Networks & Core Infra (Traefik, Pihole, Authentik)"
+	@echo "  make up-manage    -> Start Management Tools (Code-Server, Dockge)"
+	@echo "  make up-apps      -> Start ALL application stacks in apps/"
+	@echo ""
+	@echo "  --- Stop ---"
+	@echo "  make down-all     -> Stop EVERYTHING (Apps, Infra, & Networks)"
+	@echo ""
+	@echo "  --- Maintenance ---"
+	@echo "  make reset        -> Interactive Factory Reset (Wipes data for specific app)"
 	@echo "  make commit       -> Git add + commit (Auto-adds .gitkeep)"
+	@echo "  make init         -> Manually create missing directory structures"
 	@echo "  make logs-traefik -> Follow Traefik logs"
 
+# --- INITIALIZATION ---
+init:
+	@./init.sh
+
+# --- MAINTENANCE ---
+reset:
+	@./reset.sh
+
 # --- DOCKER CONTROLS ---
-up-infra:
+up-infra: init
 	@echo "🚀 Starting Networks..."
 	docker compose $(COMPOSE_NET) up -d
 	@echo "🛡️ Starting Core Infra..."
 	docker compose $(COMPOSE_INFRA) up -d
 
-up-manage:
+up-manage: init
 	@echo "🛠️ Starting Management Stack..."
 	docker compose $(COMPOSE_MANAGE) up -d
 
-up-apps:
+up-apps: init
 	@echo "📦 Starting Applications..."
 	@for d in apps/*/; do \
 		if [ -f "$$d/compose.yaml" ]; then \
@@ -54,13 +70,11 @@ logs-traefik:
 # --- GIT AUTOMATION ---
 commit:
 	@echo "🔍 Ensuring all 'data' folders are tracked..."
-	@# 1. Force add .gitkeep to ANY folder named 'data' (Solves your issue)
+	@# 1. Force add .gitkeep to ANY folder named 'data'
 	@find . -type d -name "data" -not -path '*/.git*' -exec touch "{}/.gitkeep" \;
-	
 	@echo "🔍 Scanning for other empty directories..."
-	@# 2. Add .gitkeep to other genuinely empty folders (like 'logs' or 'config')
+	@# 2. Add .gitkeep to other genuinely empty folders
 	@find . -type d -not -path '*/.git*' -exec sh -c 'ls -A "{}" | grep -q . || touch "{}/.gitkeep"' \;
-	
 	@echo "✅ Directory structure verified."
 	@git add .
 	@if [ -n "$(m)" ]; then \
@@ -74,4 +88,4 @@ commit:
 		fi; \
 		git commit -m "$$msg"; \
 	fi
-	@echo "🚀 Committed successfully! - Don't forget to  run git push 😉"
+	@echo "🚀 Committed successfully! - Don't forget to run git push 😉"

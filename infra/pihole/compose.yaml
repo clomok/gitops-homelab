@@ -1,0 +1,33 @@
+services:
+  pihole:
+    image: pihole/pihole:latest
+    container_name: pihole
+    restart: unless-stopped
+    networks:
+      dns-net:
+        ipv4_address: 172.20.0.2 # STATIC IP as per networks/compose.yaml
+      traefik-private: # Attached here so Traefik can route to the Web UI
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      # We do NOT map port 80 here to avoid conflict with Traefik
+    environment:
+      - TZ=${TZ}
+      - WEBPASSWORD=${PIHOLE_PASSWORD:-admin} # Default to 'admin' if not set
+      - FTLCONF_LOCAL_IPV4=172.20.0.2
+    volumes:
+      - ./data/etc-pihole:/etc/pihole
+      - ./data/etc-dnsmasq.d:/etc/dnsmasq.d
+    labels:
+      - "traefik.enable=true"
+      # Private Admin Access
+      - "traefik.docker.network=traefik-private"
+      - "traefik.http.routers.pihole.rule=Host(`dns.local.kyleo.me`)"
+      - "traefik.http.routers.pihole.entrypoints=websecure-local"
+      - "traefik.http.services.pihole.loadbalancer.server.port=80" 
+
+networks:
+  dns-net:
+    external: true
+  traefik-private:
+    external: true

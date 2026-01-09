@@ -1,0 +1,45 @@
+services:
+  traefik:
+    image: traefik:v3.0
+    container_name: traefik
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - traefik-public
+      - traefik-private
+    ports:
+      - "80:80"       # Web
+      - "443:443"     # WebSecure (Public Ingress)
+      - "8443:8443"   # WebSecure-Local (Private Ingress)
+      - "8080:8080"   # Dashboard (Insecure, local only)
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./data/acme.json:/acme.json
+    command:
+      - "--global.checkNewVersion=true"
+      - "--global.sendAnonymousUsage=false"
+      # Entrypoints
+      - "--entryPoints.web.address=:80"
+      - "--entryPoints.websecure.address=:443"
+      - "--entryPoints.websecure-local.address=:8443"
+      # Providers
+      - "--providers.docker=true"
+      - "--providers.docker.exposedByDefault=false"
+      # Dashboard
+      - "--api.dashboard=true"
+      - "--api.insecure=true" # Accessible at http://ip:8080
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.local.kyleo.me`)"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.entrypoints=websecure-local"
+      - "traefik.docker.network=traefik-private"
+
+networks:
+  traefik-public:
+    external: true
+  traefik-private:
+    external: true

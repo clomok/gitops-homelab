@@ -1,37 +1,64 @@
 # 📋 New Service Template
 
-_Copy this content to `apps/your-new-app/compose.yaml`._
+Follow this guide to add a new application to the stack.
 
-**Pre-flight Checklist:**
+## Step 1: Directory Layout
 
-1. [ ] Create folder: `mkdir -p apps/new-app/data`
-2. [ ] Create `.env` file for app-specific secrets.
-3. [ ] Determine Zone: Public (`kyleo.me`) or Private (`local.kyleo.me`).
+Create a new folder inside `apps/` with the following structure.
+
+```text
+apps/
+└── your-app-name/          <-- 1. Create this folder
+    ├── compose.yaml        <-- 2. Create this file (Copy Step 2 below)
+    ├── .env                <-- 3. Create this file (For secrets/variables)
+    └── data/               <-- 4. Create this folder
+        └── .gitkeep        <-- 5. (Optional) "make commit" will add this automatically
+
+```
+
+**Quick Command:**
+
+```bash
+mkdir -p apps/your-app-name/data
+touch apps/your-app-name/.env
+touch apps/your-app-name/compose.yaml
+
+```
+
+---
+
+## Step 2: The Base Template
+
+Copy this content into `apps/your-app-name/compose.yaml` and uncomment the relevant sections.
 
 ```yaml
 services:
   app-name:
-    image: name:tag # Always pin the app version
+    image: image-name:tag
     container_name: app-name
     restart: unless-stopped
 
     # --- NETWORK SELECTION ---
+    # Choose ONE based on your access needs.
     networks:
-      - traefik-public # Use for Public Apps
-      - traefik-private # Use for Private Apps
+      - traefik-public # Option A: Accessible via kyleo.me (Internet)
+      - traefik-private # Option B: Accessible via local.kyleo.me (LAN/Tailscale)
 
     # --- DATA PERSISTENCE ---
+    # We use bind mounts to keep data inside the app folder.
     volumes:
       - ./data/config:/config
       - ./data/data:/data
 
     # --- CONFIGURATION ---
+    # Define sensitive vars in the .env file
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
 
-    # --- RESOURCE LIMITS (Prevent Crashes) ---
+    # --- RESOURCE LIMITS ---
+    # Essential for preventing server crashes during mass-restarts
     deploy:
       resources:
         limits:
@@ -43,12 +70,15 @@ services:
       - "traefik.enable=true"
 
       # [OPTION A] PUBLIC CONFIG (kyleo.me)
+      # ---------------------------------------------------------
       # - "traefik.docker.network=traefik-public"
       # - "traefik.http.routers.app-name.rule=Host(`app.kyleo.me`)"
       # - "traefik.http.routers.app-name.entrypoints=websecure"
-      # - "traefik.http.routers.app-name.middlewares=authentik@docker" # Optional Auth Protection
+      # - "traefik.http.routers.app-name.tls.certresolver=myresolver"
+      # - "traefik.http.routers.app-name.middlewares=authentik@docker" # Optional Auth
 
       # [OPTION B] PRIVATE CONFIG (local.kyleo.me)
+      # ---------------------------------------------------------
       # - "traefik.docker.network=traefik-private"
       # - "traefik.http.routers.app-name.rule=Host(`app.local.kyleo.me`)"
       # - "traefik.http.routers.app-name.entrypoints=websecure-local"

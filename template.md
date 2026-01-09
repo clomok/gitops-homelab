@@ -12,7 +12,7 @@ apps/
     ├── compose.yaml        <-- 2. Create this file (Copy Step 2 below)
     ├── .env                <-- 3. Create this file (For secrets/variables)
     └── data/               <-- 4. Create this folder
-        └── .gitkeep        <-- 5. (Optional) "make commit" will add this automatically
+        └── .gitkeep        <-- 5. (Required) "make commit" will add this automatically if folder is empty
 
 ```
 

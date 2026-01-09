@@ -37,9 +37,9 @@ make down-all
 
 # Create commit to repo correctly (m="updates" is optional - you will be prompted)
 make commit m="updates"
+```
 
 ## 🔐 Access Zones
 
 - **Public (`*.kyleo.me`):** Accessible via Internet. Traffic flows through **Cloudflare Tunnel** -> Traefik.
 - **Private (`*.local.kyleo.me`):** Accessible via Tailscale/LAN. Traffic flows directly to Traefik IP.
-```

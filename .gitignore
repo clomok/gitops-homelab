@@ -1,0 +1,21 @@
+# --- Security: Ignore Secrets ---
+.env
+**/.env
+*.key
+*.pem
+
+# --- State: Ignore Bind Mount Data ---
+# We want to keep the folder structure, but ignore the contents of data folders
+# This assumes your compose files map volumes to './data'
+**/data/
+!**/data/.gitkeep
+
+# --- Traefik Specifics ---
+# Never commit SSL certificates
+acme.json
+
+# --- OS / IDE Junk ---
+.DS_Store
+.vscode/
+.idea/
+**/.thumb

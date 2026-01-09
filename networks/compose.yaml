@@ -1,0 +1,28 @@
+name: networks
+
+networks:
+  # Zone A: Public Facing
+  # Apps here are accessible via Cloudflare Tunnel
+  traefik-public:
+    name: traefik-public
+    driver: bridge
+    attachable: true
+
+  # Zone B: Private / Management
+  # Apps here are accessible via Local LAN / Tailscale only
+  traefik-private:
+    name: traefik-private
+    driver: bridge
+    attachable: true
+
+  # The "Glue" Network
+  # Specific subnet required so Pi-hole can have a static IP
+  dns-net:
+    name: dns-net
+    driver: bridge
+    attachable: true
+    ipam:
+      config:
+        # We define this range so we can assign Pi-hole to 172.20.0.2
+        # This allows other containers to use that specific IP for DNS
+        - subnet: 172.20.0.0/24

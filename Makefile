@@ -68,4 +68,4 @@ commit:
 		fi; \
 		git commit -m "$$msg"; \
 	fi
-	@echo "🚀 Committed successfully! - Don't forget to `git push` 😉"
+	@echo "🚀 Committed successfully! - Don't forget to  run git push 😉"

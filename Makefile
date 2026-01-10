@@ -1,9 +1,9 @@
 # Makefile for Kyle's GitOps Homelab
 
 # --- VARIABLES ---
-COMPOSE_NET = -f networks/compose.yaml
-COMPOSE_INFRA = -f infra/traefik/compose.yaml -f infra/authentik/compose.yaml -f infra/cloudflared/compose.yaml -f infra/pihole/compose.yaml
-COMPOSE_MANAGE = -f infra/management/compose.yaml
+COMPOSE_NET = --env-file .env -f networks/compose.yaml
+COMPOSE_INFRA = --env-file .env -f infra/traefik/compose.yaml -f infra/authentik/compose.yaml -f infra/cloudflared/compose.yaml -f infra/pihole/compose.yaml
+COMPOSE_MANAGE = --env-file .env -f infra/management/compose.yaml
 
 # --- HELPERS ---
 .PHONY: all init up-infra up-manage up-apps down-all logs-traefik commit reset help

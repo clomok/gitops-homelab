@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: traefik:v3.0
+    image: traefik:v3.6 # Fixed: Updated from v3.0 to support newer Docker Clients
     container_name: traefik
     restart: unless-stopped
     security_opt:
@@ -15,27 +15,42 @@ services:
       - "8080:8080"   # Dashboard (Insecure, local only)
     environment:
       - TZ=${TZ}
+      - CF_DNS_API_TOKEN=${CF_DNS_API_TOKEN} # Required for DNS Challenge
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./data/acme.json:/acme.json
     command:
       - "--global.checkNewVersion=true"
       - "--global.sendAnonymousUsage=false"
+      
       # Entrypoints
       - "--entryPoints.web.address=:80"
+      - "--entryPoints.web.http.redirections.entryPoint.to=websecure"
+      - "--entryPoints.web.http.redirections.entryPoint.scheme=https"
       - "--entryPoints.websecure.address=:443"
       - "--entryPoints.websecure-local.address=:8443"
+      
+      # Certificate Resolver (DNS Challenge)
+      - "--certificatesresolvers.production.acme.dnschallenge=true"
+      - "--certificatesresolvers.production.acme.dnschallenge.provider=cloudflare"
+      - "--certificatesresolvers.production.acme.dnschallenge.delaybeforecheck=10"
+      - "--certificatesresolvers.production.acme.email=${ACME_EMAIL:-admin@${DOMAIN_PUBLIC}}"
+      - "--certificatesresolvers.production.acme.storage=/acme.json"
+
       # Providers
       - "--providers.docker=true"
       - "--providers.docker.exposedByDefault=false"
+      
       # Dashboard
       - "--api.dashboard=true"
-      - "--api.insecure=true" # Accessible at http://ip:8080
+      - "--api.insecure=true"
+      
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.dashboard.rule=Host(`traefik.${DOMAIN_PRIVATE}`)"
       - "traefik.http.routers.dashboard.service=api@internal"
       - "traefik.http.routers.dashboard.entrypoints=websecure-local"
+      - "traefik.http.routers.dashboard.tls.certresolver=production"
       - "traefik.docker.network=traefik-private"
 
 networks:

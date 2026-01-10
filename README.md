@@ -42,4 +42,4 @@ make commit m="updates"
 ## 🔐 Access Zones
 
 - **Public (`*.domain.com`):** Accessible via Internet. Traffic flows through **Cloudflare Tunnel** -> Traefik.
-- **Private (`*.local.domain.com`):** Accessible via Tailscale/LAN. Traffic flows directly to Traefik IP.
+- **Private (`*.local.domain-can-be-different.com`):** Accessible via Tailscale/LAN. Traffic flows directly to Traefik IP.

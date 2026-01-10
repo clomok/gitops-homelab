@@ -60,7 +60,7 @@ make up-infra
 
 #### If you run into an error
 
-Log out and log back in again. If you installed Docker for the first time with the `[install.sh](install.sh)` script, it needs to reload your user to work correctly.
+Log out and log back in again. If you installed Docker for the first time with the [`install.sh`](install.sh) script, it needs to reload your user to work correctly.
 
 ## 🛠️ Management Commands
 

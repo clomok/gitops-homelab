@@ -33,7 +33,7 @@ services:
       - "--api.insecure=true" # Accessible at http://ip:8080
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.dashboard.rule=Host(`traefik.local.kyleo.me`)"
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.${DOMAIN_PRIVATE}`)"
       - "traefik.http.routers.dashboard.service=api@internal"
       - "traefik.http.routers.dashboard.entrypoints=websecure-local"
       - "traefik.docker.network=traefik-private"

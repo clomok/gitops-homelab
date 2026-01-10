@@ -51,14 +51,14 @@ services:
     labels:
       - "traefik.enable=true"
       
-      # 1. The Public Router (auth.kyleo.me)
+      # 1. The Public Router (auth.domain.com)
       - "traefik.docker.network=traefik-public"
-      - "traefik.http.routers.authentik.rule=Host(`auth.kyleo.me`)"
+      - "traefik.http.routers.authentik.rule=Host(`auth.${DOMAIN_PUBLIC}`)"
       - "traefik.http.routers.authentik.entrypoints=websecure"
       - "traefik.http.routers.authentik.service=authentik"
 
-      # 2. The Internal Router (auth.local.kyleo.me) - Optional backup access
-      - "traefik.http.routers.authentik-local.rule=Host(`auth.local.kyleo.me`)"
+      # 2. The Internal Router (auth.local.domain.com) - Optional backup access
+      - "traefik.http.routers.authentik-local.rule=Host(`auth.${DOMAIN_PRIVATE}`)"
       - "traefik.http.routers.authentik-local.entrypoints=websecure-local"
       - "traefik.http.routers.authentik-local.service=authentik"
 

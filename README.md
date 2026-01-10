@@ -1,6 +1,6 @@
 # 🏗️ Kyle's GitOps Homelab
 
-Welcome to the central repository for the `kyleo.me` infrastructure.
+Welcome to the central repository for the `domain.com` infrastructure.
 
 This homelab utilizes a **Hybrid-Cloud Island Architecture**. It sits on the local Server VLAN (`192.168.30.x`) but operates as a self-contained datacenter with its own internal DNS, public ingress via Cloudflare Tunnels, and private access via Tailscale.
 
@@ -41,5 +41,5 @@ make commit m="updates"
 
 ## 🔐 Access Zones
 
-- **Public (`*.kyleo.me`):** Accessible via Internet. Traffic flows through **Cloudflare Tunnel** -> Traefik.
-- **Private (`*.local.kyleo.me`):** Accessible via Tailscale/LAN. Traffic flows directly to Traefik IP.
+- **Public (`*.domain.com`):** Accessible via Internet. Traffic flows through **Cloudflare Tunnel** -> Traefik.
+- **Private (`*.local.domain.com`):** Accessible via Tailscale/LAN. Traffic flows directly to Traefik IP.

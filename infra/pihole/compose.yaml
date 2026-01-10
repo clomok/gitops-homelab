@@ -22,7 +22,7 @@ services:
       - "traefik.enable=true"
       # Private Admin Access
       - "traefik.docker.network=traefik-private"
-      - "traefik.http.routers.pihole.rule=Host(`dns.local.kyleo.me`)"
+      - "traefik.http.routers.pihole.rule=Host(`dns.${DOMAIN_PRIVATE}`)"
       - "traefik.http.routers.pihole.entrypoints=websecure-local"
       - "traefik.http.services.pihole.loadbalancer.server.port=80" 
 

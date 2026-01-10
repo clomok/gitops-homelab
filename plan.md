@@ -9,19 +9,20 @@ The system runs on the Server VLAN (`192.168.30.x`) but isolates traffic into tw
 1.  **Public Ingress (Cloudflare Tunnel):**
     - No open ports on the firewall.
     - `cloudflared` container connects outbound to Cloudflare Edge.
-    - Traffic for `*.kyleo.me` is routed to the `traefik` container.
+    - Traffic for `${DOMAIN_PUBLIC}` (e.g., domain.com) is routed to `traefik`.
 2.  **Private Ingress (Tailscale/LAN):**
     - Users connect via Tailscale (Subnet Router on VLAN).
-    - Traffic for `*.local.kyleo.me` hits the Docker Host IP directly.
+    - Traffic for `${DOMAIN_PRIVATE}` (e.g., local.domain.com) hits the Docker Host IP directly.
 3.  **Internal Resolution (The Glue):**
     - A local Pi-hole container serves DNS for the Docker network.
     - Ensures `app-A` can talk to `app-B` via URL, even if internet is down.
 
 ### B. Docker Networks
 
-- `traefik-public`: For internet-facing apps. Isolated from private apps.
-- `traefik-private`: For internal tools.
-- `dns-net`: A static subnet (`172.20.0.0/24`) to give Pi-hole a fixed IP for internal containers.
+- `traefik-public`: Zone A Ingress - For internet-facing apps. Isolated from private apps.
+- `traefik-private`: Zone B Ingress - For internal tools.
+- `[app]-internal`: **Micro-Segmentation.** Each app gets its own isolated backend network (see Template).
+- `dns-net`: A static subnet (`172.20.0.0/24`) for Pi-hole.
 
 ---
 
@@ -44,8 +45,8 @@ The system runs on the Server VLAN (`192.168.30.x`) but isolates traffic into tw
 - **Role:** Authoritative DNS for the Docker Island.
 - **Upstream:** Cloudflare (`1.1.1.1`).
 - **Local Records:**
-  - `local.kyleo.me` -> `192.168.30.X` (Host IP).
-  - `*.local.kyleo.me` -> CNAME `local.kyleo.me`.
+  - `${DOMAIN_PRIVATE}` -> `192.168.30.X` (Host IP).
+  - `*.${DOMAIN_PRIVATE}` -> CNAME `${DOMAIN_PRIVATE}`.
 
 ### IV. Management Stack
 

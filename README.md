@@ -1,45 +1,61 @@
-# 🏗️ Kyle's GitOps Homelab
+# GitOps Homelab "The Island" 🏝️
 
-Welcome to the central repository for the `domain.com` infrastructure.
+A production-grade, split-horizon homelab setup managed via GitOps.
 
-This homelab utilizes a **Hybrid-Cloud Island Architecture**. It sits on the local Server VLAN (`192.168.30.x`) but operates as a self-contained datacenter with its own internal DNS, public ingress via Cloudflare Tunnels, and private access via Tailscale.
+## 🏗️ Architecture
 
-## 📚 Documentation
+This lab uses a **Split-Horizon** ingress strategy to keep private services private while exposing specific apps to the public internet securely.
 
-- **[Architecture & Plan](./plan.md):** The engineering specs, network topology, and DNS strategy. **Read this first.**
-- **[Migration Roadmap](./transition.md):** Current status of the migration from the old stack.
-- **[Service Template](./template.md):** Boilerplate for adding new services.
+### Zone A: Public Ingress (Orange Cloud ☁️)
 
-## 📂 Repository Structure
+- **Traffic:** Internet -> Cloudflare Tunnel -> Traefik -> App
+- **DNS:** CNAME to Tunnel UUID (Proxied)
+- **Security:** Protected by Cloudflare WAF & Zero Trust.
+- **Use Case:** `auth.domain.com`, `whoami.domain.com` (Services you need outside the house).
 
-- **`apps/`**: Decentralized application stacks. Each app has its own folder (`compose.yaml`, `.env`, `./data`).
-- **`infra/`**: Core services (Traefik, Authentik, DNS, Tunnel).
-- **`networks/`**: Definition of the isolated Docker networks.
+### Zone B: Private Ingress (Grey Cloud 🏠)
 
-## 🚀 Management (Quick Start)
+- **Traffic:** LAN Device -> Local IP -> Traefik -> App
+- **DNS:** A-Record to LAN IP (DNS Only / Grey Cloud)
+- **Security:** Firewall blocks all non-LAN traffic. Valid SSL via DNS-01 Challenge.
+- **Use Case:** `traefik.local.domain.com`, `pihole.local.domain.com` (Admin dashboards).
 
-We use a `Makefile` to simplify Docker and Git operations.
+## 🚀 Quick Start
 
-### 🐳 Docker Controls
+### 1. Prerequisites
+
+- Ubuntu Server (or Debian)
+- Cloudflare Account (Tunnel + DNS API Token)
+
+### 2. Installation
 
 ```bash
-# Start Infrastructure (Networks, DNS, Traefik, Tunnel, Auth)
+# Clone and enter
+git clone https://github.com/clomok/gitops-homelab.git
+cd gitops-homelab
+
+# Copy secrets template
+cp .env.example .env
+nano .env # (Fill in tokens and domains)
+
+# Launch
 make up-infra
 
-# Start Management Tools (Code-Server, Dockge, Dozzle)
-make up-manage
-
-# Start ALL Applications (Loops through apps/ folder)
-make up-apps
-
-# Stop Everything
-make down-all
-
-# Create commit to repo correctly (m="updates" is optional - you will be prompted)
-make commit m="updates"
 ```
 
-## 🔐 Access Zones
+## 🛠️ Management Commands
 
-- **Public (`*.domain.com`):** Accessible via Internet. Traffic flows through **Cloudflare Tunnel** -> Traefik.
-- **Private (`*.local.domain-can-be-different.com`):** Accessible via Tailscale/LAN. Traffic flows directly to Traefik IP.
+| Command             | Description                             |
+| ------------------- | --------------------------------------- |
+| `make up-infra`     | Start Core (Traefik, Auth, Tunnel, DNS) |
+| `make up-apps`      | Start all apps in `apps/`               |
+| `make up-manage`    | Start management tools                  |
+| `make down-all`     | Stop everything                         |
+| `make logs-traefik` | Tail Traefik logs                       |
+
+## 📝 DNS Configuration Reference
+
+| Type    | Name      | Proxy Status    | Purpose              |
+| ------- | --------- | --------------- | -------------------- |
+| `CNAME` | `*`       | ☁️ Proxied      | Public Wildcard      |
+| `A`     | `*.local` | ☁️ **DNS Only** | Private LAN Wildcard |

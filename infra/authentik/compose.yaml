@@ -22,6 +22,8 @@ services:
     restart: unless-stopped
     networks:
       - authentik-internal
+    volumes:
+      - ./data/redis:/data
     deploy:
       resources:
         limits:

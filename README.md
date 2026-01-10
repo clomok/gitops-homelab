@@ -29,6 +29,14 @@ This lab uses a **Split-Horizon** ingress strategy to keep private services priv
 
 ### 2. Installation
 
+#### The Easy Way
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/clomok/gitops-homelab/main/install.sh | sudo bash
+```
+
+_to specify an uncached version - `curl -fsSL https://raw.githubusercontent.com/clomok/gitops-homelab/main/install.sh?v=$(date +%s) | sudo bash`_
+
 ```bash
 # Clone and enter
 git clone https://github.com/clomok/gitops-homelab.git

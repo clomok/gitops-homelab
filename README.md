@@ -25,6 +25,7 @@ This lab uses a **Split-Horizon** ingress strategy to keep private services priv
 ### 1. Prerequisites
 
 - Ubuntu Server (or Debian)
+- - make sure `curl` is installed for the script
 - Cloudflare Account (Tunnel + DNS API Token)
 
 ### 2. Installation
@@ -56,6 +57,10 @@ nano .env # (Fill in tokens and domains)
 make up-infra
 
 ```
+
+#### If you run into an error
+
+Log out and log back in again. If you installed Docker for the first time with the `[install.sh](install.sh)` script, it needs to reload your user to work correctly.
 
 ## 🛠️ Management Commands
 

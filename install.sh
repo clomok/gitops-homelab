@@ -19,7 +19,17 @@ if [ "$EUID" -ne 0 ]; then
   exit 1
 fi
 
-# 2. DOCKER INSTALLATION
+# 2. DEPENDENCY CHECK (Make & Docker)
+echo -e "${YELLOW}🔍 Checking system dependencies...${NC}"
+
+# Install Make if missing
+if ! command -v make &> /dev/null; then
+    echo -e "${YELLOW}🛠️  Make not found. Installing...${NC}"
+    apt-get update && apt-get install -y make
+    echo -e "${GREEN}✅ Make installed.${NC}"
+fi
+
+# Install Docker if missing
 if ! command -v docker &> /dev/null; then
     echo -e "${YELLOW}🐳 Docker not found. Installing...${NC}"
     curl -fsSL https://get.docker.com -o get-docker.sh
@@ -82,7 +92,7 @@ fi
 # 7. INTERACTIVE CONFIRMATION (PATCHED)
 echo -e "${YELLOW}❓ Have you updated .env with your real secrets and domains? [y/N]${NC}"
 
-# FIX: Force read from /dev/tty to bypass the curl pipe
+# Force read from /dev/tty to bypass the curl pipe
 if read -r response < /dev/tty; then
     if [[ ! "$response" =~ ^[Yy]$ ]]; then
         echo -e "${RED}❌ Aborting. Please update .env and try again.${NC}"

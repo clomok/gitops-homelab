@@ -35,7 +35,11 @@ This lab uses a **Split-Horizon** ingress strategy to keep private services priv
 curl -fsSL https://raw.githubusercontent.com/clomok/gitops-homelab/main/install.sh | sudo bash
 ```
 
-_to specify an uncached version - `curl -fsSL https://raw.githubusercontent.com/clomok/gitops-homelab/main/install.sh?v=$(date +%s) | sudo bash`_
+_to specify an uncached version_
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/clomok/gitops-homelab/main/install.sh?v=$(date +%s) | sudo bash
+```
 
 ```bash
 # Clone and enter

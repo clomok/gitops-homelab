@@ -20,7 +20,6 @@ if [ "$EUID" -ne 0 ]; then
 fi
 
 # 2. DOCKER INSTALLATION
-# Uses the official Docker convenience script to ensure latest version
 if ! command -v docker &> /dev/null; then
     echo -e "${YELLOW}🐳 Docker not found. Installing...${NC}"
     curl -fsSL https://get.docker.com -o get-docker.sh
@@ -31,8 +30,7 @@ else
     echo -e "${GREEN}✅ Docker is already installed.${NC}"
 fi
 
-# 3. USER PERMISSIONS (Avoid Logout)
-# Adds the user to the docker group so they don't need 'sudo' for docker commands
+# 3. USER PERMISSIONS
 if ! groups "$REAL_USER" | grep -q "\bdocker\b"; then
     echo -e "${YELLOW}🔑 Adding $REAL_USER to docker group...${NC}"
     usermod -aG docker "$REAL_USER"
@@ -42,44 +40,35 @@ else
     GROUP_UPDATED=false
 fi
 
-# 4. PORT 53 CONFLICT FIX (Ubuntu/Debian)
-# Resolves the conflict between Pi-hole and systemd-resolved
+# 4. PORT 53 CONFLICT FIX
 if lsof -i :53 -t >/dev/null; then
     echo -e "${YELLOW}🔧 Fixing Port 53 conflict (systemd-resolved)...${NC}"
-    # Disable StubListener
     sed -r -i.orig 's/#?DNSStubListener=yes/DNSStubListener=no/g' /etc/systemd/resolved.conf
-    # Replace symlink
     rm -f /etc/resolv.conf
     ln -s /run/systemd/resolve/resolv.conf /etc/resolv.conf
     systemctl restart systemd-resolved
     echo -e "${GREEN}✅ Port 53 freed.${NC}"
 fi
 
-# 5. REPOSITORY SETUP (Smart Detection)
+# 5. REPOSITORY SETUP
 CURRENT_DIR=$(pwd)
 TARGET_DIR="$CURRENT_DIR/gitops-homelab"
 
-# Case A: User cloned it, entered folder, and ran script
 if [ -f "Makefile" ] && [ -d "infra" ]; then
     echo -e "${GREEN}📂 Detected running inside the repository.${NC}"
     PROJECT_ROOT="$CURRENT_DIR"
-
-# Case B: User ran script from parent folder, but folder exists
 elif [ -d "$TARGET_DIR" ]; then
     echo -e "${GREEN}📂 Existing 'gitops-homelab' folder found in current directory.${NC}"
     PROJECT_ROOT="$TARGET_DIR"
-
-# Case C: Fresh Install (Clone required)
 else
     echo -e "${YELLOW}📥 Cloning repository to ./gitops-homelab...${NC}"
-    # Clone as the real user to avoid root permission issues later
     sudo -u "$REAL_USER" git clone "$REPO_URL" "$TARGET_DIR"
     PROJECT_ROOT="$TARGET_DIR"
 fi
 
 cd "$PROJECT_ROOT"
 
-# 6. CONFIGURATION CHECK (.env)
+# 6. CONFIGURATION CHECK
 if [ ! -f ".env" ]; then
     echo -e "${YELLOW}⚠️  .env file not found! Copying from example...${NC}"
     sudo -u "$REAL_USER" cp .env.example .env
@@ -90,20 +79,24 @@ if [ ! -f ".env" ]; then
     exit 1
 fi
 
-# 7. INTERACTIVE CONFIRMATION
+# 7. INTERACTIVE CONFIRMATION (PATCHED)
 echo -e "${YELLOW}❓ Have you updated .env with your real secrets and domains? [y/N]${NC}"
-read -r response
-if [[ ! "$response" =~ ^[Yy]$ ]]; then
-    echo -e "${RED}❌ Aborting. Please update .env and try again.${NC}"
+
+# FIX: Force read from /dev/tty to bypass the curl pipe
+if read -r response < /dev/tty; then
+    if [[ ! "$response" =~ ^[Yy]$ ]]; then
+        echo -e "${RED}❌ Aborting. Please update .env and try again.${NC}"
+        exit 1
+    fi
+else
+    echo -e "${RED}❌ Failed to read input. Are you running non-interactively?${NC}"
     exit 1
 fi
 
-# 8. TRAEFIK CONFIG (HTTP Challenge Injection)
+# 8. TRAEFIK CONFIG
 TRAEFIK_CONFIG="infra/traefik/compose.yaml"
-# Only inject if we haven't already (check for the flag we are about to add)
 if ! grep -q "acme.httpchallenge" "$TRAEFIK_CONFIG"; then
     echo -e "${YELLOW}🔧 Configuring Traefik for HTTP-01 Challenge (No API Key needed)...${NC}"
-    # Insert the ACME flags before the "--api.dashboard" line to avoid breaking YAML syntax
     sed -i '/--api.dashboard/i \      - "--certificatesresolvers.production.acme.httpchallenge=true"\n      - "--certificatesresolvers.production.acme.httpchallenge.entrypoint=web"\n      - "--certificatesresolvers.production.acme.storage=/acme.json"' "$TRAEFIK_CONFIG"
     echo -e "${GREEN}✅ Traefik configured for HTTP Challenge.${NC}"
 fi
@@ -113,16 +106,12 @@ echo -e "${GREEN}🔒 Setting executable permissions...${NC}"
 chmod +x init.sh reset.sh
 
 echo -e "${GREEN}🚀 Launching Infrastructure...${NC}"
-
-# Running the make command
 COMMAND="make up-infra"
 
 if [ "$GROUP_UPDATED" = true ]; then
-    # Use 'sg' to execute the command with the new group membership immediately
     echo -e "${YELLOW}🔄 Using newgrp/sg wrapper to bypass logout...${NC}"
     sudo -u "$REAL_USER" sg docker -c "cd $PROJECT_ROOT && $COMMAND"
 else
-    # Run as the user (not root)
     sudo -u "$REAL_USER" bash -c "cd $PROJECT_ROOT && $COMMAND"
 fi
 

@@ -41,6 +41,8 @@ _to specify an uncached version_
 curl -fsSL https://raw.githubusercontent.com/clomok/gitops-homelab/main/install.sh?v=$(date +%s) | sudo bash
 ```
 
+#### The Almost just as Easy Way
+
 ```bash
 # Clone and enter
 git clone https://github.com/clomok/gitops-homelab.git

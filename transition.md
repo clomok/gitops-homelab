@@ -5,7 +5,7 @@
 _The system cannot run until these are green._
 
 - [ ] **VM Setup:** Create Docker Host VM (`192.168.30.X`).
-- [ ] **External DNS:** Update Server VLAN Pi-hole -> `local.kyleo.me` points to New VM IP.
+- [ ] **External DNS:** Update Server VLAN Pi-hole -> `${DOMAIN_PRIVATE}` points to New VM IP.
 - [ ] **Docker Networks:** Run `networks/compose.yaml`.
 - [ ] **Internal DNS:** Deploy `infra/pihole` (Split DNS for the Island).
 - [ ] **Cloudflare:** Create Tunnel, get Token, deploy `infra/cloudflared`.
@@ -21,7 +21,7 @@ _The system cannot run until these are green._
 - [ ] **Ofelia** (Scheduler).
 - [ ] **Watchtower**.
 
-## Phase 3: Public Apps (`kyleo.me`)
+## Phase 3: Public Apps (`${DOMAIN_PUBLIC}`)
 
 _Deploy one by one, verifying Cloudflare Tunnel access._
 
@@ -33,7 +33,7 @@ _Deploy one by one, verifying Cloudflare Tunnel access._
 - [ ] PrivateBin
 - [ ] SearXNG
 
-## Phase 4: Private Apps (`local.kyleo.me`)
+## Phase 4: Private Apps (`${DOMAIN_PRIVATE}`)
 
 _Deploy one by one, verifying Tailscale/LAN access._
 

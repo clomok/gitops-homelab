@@ -113,6 +113,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.code.rule=Host(`code.local.kyleo.me`)"
+      - "traefik.http.routers.code.rule=Host(`code.${DOMAIN_PRIVATE}`)"
       - "traefik.http.routers.code.middlewares=authentik@docker"
 ```
